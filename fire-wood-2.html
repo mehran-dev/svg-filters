@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SVG Realistic Fire</title>
+    <style>
+      body {
+        margin: 0;
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="400" height="400">
+      <defs>
+        <!-- Fire flicker noise -->
+        <filter id="flameDistort" x="-50%" y="-50%" width="200%" height="200%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.05 0.15"
+            numOctaves="3"
+            seed="2"
+            result="turb"
+          >
+            <animate
+              attributeName="baseFrequency"
+              values="0.05 0.15;0.08 0.2;0.05 0.15"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="turb" scale="40" />
+        </filter>
+
+        <!-- Flame color gradient -->
+        <linearGradient id="flameGradient" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="red" />
+          <stop offset="40%" stop-color="orange" />
+          <stop offset="70%" stop-color="gold" />
+          <stop offset="100%" stop-color="white" />
+        </linearGradient>
+      </defs>
+
+      <!-- Fire Shape: a tall irregular path -->
+      <path
+        d="M200 320 
+             C 170 280, 180 240, 200 200
+             C 220 160, 230 130, 200 100
+             C 170 130, 150 160, 160 200
+             C 170 240, 150 280, 200 320 Z"
+        fill="url(#flameGradient)"
+        filter="url(#flameDistort)"
+      >
+        <!-- Animate flame breathing -->
+        <animateTransform
+          attributeName="transform"
+          attributeType="XML"
+          type="scale"
+          values="1,1; 1.05,1.1; 1,1"
+          dur="1.5s"
+          repeatCount="indefinite"
+        />
+      </path>
+
+      <!-- Wood logs -->
+      <rect
+        x="150"
+        y="320"
+        width="120"
+        height="20"
+        fill="#5c3317"
+        rx="5"
+        ry="5"
+        transform="rotate(-15 200 320)"
+      />
+      <rect
+        x="130"
+        y="340"
+        width="140"
+        height="20"
+        fill="#4b2a14"
+        rx="5"
+        ry="5"
+        transform="rotate(15 200 340)"
+      />
+    </svg>
+  </body>
+</html>

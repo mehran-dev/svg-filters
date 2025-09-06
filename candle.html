@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Realistic Candle Burning & Slim Smoke</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        background: #111;
+      }
+      svg {
+        width: 200px;
+        height: 400px;
+      }
+      .flame {
+        fill: orange;
+        filter: url(#glow);
+      }
+      .smoke {
+        fill: none;
+        stroke: rgba(200, 200, 200, 0.3);
+        stroke-width: 1;
+        filter: url(#smokeBlur);
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="smokeBlur">
+          <feGaussianBlur stdDeviation="1" />
+        </filter>
+      </defs>
+
+      <!-- Candle body -->
+      <rect
+        x="40"
+        y="50"
+        width="20"
+        height="140"
+        rx="3"
+        ry="3"
+        fill="#eee"
+        stroke="#ccc"
+      />
+
+      <!-- Flame -->
+      <path id="flame" class="flame" d="M50 50 C46 35,54 35,50 50 Z" />
+
+      <!-- Smoke container -->
+      <g id="smokeLayer"></g>
+    </svg>
+
+    <script>
+      const svgNS = "http://www.w3.org/2000/svg";
+      const flame = document.getElementById("flame");
+      const smokeLayer = document.getElementById("smokeLayer");
+
+      let flameFlicker = true;
+
+      // Flame flicker with bigger size
+      function flicker() {
+        if (!flameFlicker) return;
+        const width = 4 + Math.random() * 4; // bigger width
+        const height = 15 + Math.random() * 15; // bigger height
+        const path = `M50 50 C${50 - width} ${50 - height},${50 + width} ${
+          50 - height
+        },50 50 Z`;
+        flame.setAttribute("d", path);
+        requestAnimationFrame(flicker);
+      }
+      flicker();
+
+      // Extinguish flame after 6s
+      setTimeout(() => {
+        flameFlicker = false;
+        let t = 0;
+        const fade = setInterval(() => {
+          t += 0.05;
+          flame.setAttribute(
+            "d",
+            `M50 50 C50 ${50 - t * 25},50 ${50 - t * 25},50 50 Z`
+          );
+          flame.setAttribute("fill-opacity", Math.max(1 - t, 0));
+          if (t >= 1) clearInterval(fade);
+          if (t >= 0.2) startSmoke();
+        }, 50);
+      }, 6000);
+
+      // Slim smoke after flame dies
+      function startSmoke() {
+        function rand(min, max) {
+          return Math.random() * (max - min) + min;
+        }
+        function createSmoke() {
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("class", "smoke");
+          const startX = 50 + rand(-0.5, 0.5); // very slim deviation
+          const startY = 50;
+
+          const segments = 3 + Math.floor(rand(0, 1));
+          let points = [],
+            prevX = startX,
+            prevY = startY;
+          for (let i = 0; i < segments; i++) {
+            const nextX = prevX + rand(-2, 2);
+            const nextY = prevY - rand(20, 30);
+            points.push([nextX, nextY]);
+            prevX = nextX;
+            prevY = nextY;
+          }
+
+          let d = `M${startX} ${startY} `;
+          for (let i = 0; i < points.length; i++) {
+            const cp1X = points[i][0] + rand(-1, 1);
+            const cp1Y = points[i][1] - rand(5, 8);
+            const cp2X = points[i][0] + rand(-1, 1);
+            const cp2Y = points[i][1] - rand(5, 8);
+            d += `C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${points[i][0]} ${points[i][1]} `;
+          }
+          path.setAttribute("d", d);
+          smokeLayer.appendChild(path);
+
+          const duration = 2500 + rand(0, 1000);
+          path.animate([{ opacity: 0 }, { opacity: 0.4 }, { opacity: 0 }], {
+            duration,
+            easing: "ease-in-out",
+            fill: "forwards",
+          });
+          setTimeout(() => path.remove(), duration);
+        }
+
+        // Only a few wisps, slim smoke
+        const smokeInterval = setInterval(createSmoke, 400);
+        setTimeout(() => clearInterval(smokeInterval), 4000);
+      }
+    </script>
+  </body>
+</html>

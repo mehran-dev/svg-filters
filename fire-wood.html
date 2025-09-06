@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SVG Fire with Wood</title>
+    <style>
+      body {
+        margin: 0;
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="400" height="400">
+      <defs>
+        <!-- Fire filter -->
+        <filter id="fire" x="0" y="0" width="200%" height="200%">
+          <!-- Create turbulence for flame flicker -->
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.08 0.1"
+            numOctaves="3"
+            result="turb"
+          >
+            <animate
+              attributeName="baseFrequency"
+              dur="5s"
+              values="0.08 0.1;0.05 0.15;0.08 0.1"
+              repeatCount="indefinite"
+            />
+          </feTurbulence>
+          <!-- Distort flame shape -->
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="turb"
+            scale="40"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+
+        <!-- Gradient for flame colors -->
+        <radialGradient
+          id="flameGradient"
+          cx="50%"
+          cy="100%"
+          r="70%"
+          fx="50%"
+          fy="100%"
+        >
+          <stop offset="0%" stop-color="yellow" />
+          <stop offset="50%" stop-color="orange" />
+          <stop offset="100%" stop-color="red" />
+        </radialGradient>
+      </defs>
+
+      <!-- Flame shape -->
+      <ellipse
+        cx="200"
+        cy="220"
+        rx="60"
+        ry="120"
+        fill="url(#flameGradient)"
+        filter="url(#fire)"
+      >
+        <!-- Flicker flame size -->
+        <animate
+          attributeName="rx"
+          values="50;65;55;60"
+          dur="1.5s"
+          repeatCount="indefinite"
+        />
+        <animate
+          attributeName="ry"
+          values="110;130;115;120"
+          dur="1.5s"
+          repeatCount="indefinite"
+        />
+      </ellipse>
+
+      <!-- Wood logs -->
+      <rect
+        x="150"
+        y="300"
+        width="120"
+        height="20"
+        fill="#5c3317"
+        rx="5"
+        ry="5"
+        transform="rotate(-15 200 300)"
+      />
+      <rect
+        x="130"
+        y="320"
+        width="140"
+        height="20"
+        fill="#4b2a14"
+        rx="5"
+        ry="5"
+        transform="rotate(15 200 320)"
+      />
+    </svg>
+  </body>
+</html>
